@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI Travel Buddy</title>
+</head>
+<body style="font-family: Arial; text-align: center; margin-top: 50px;">
+  <h1>AI Travel Buddy 🌍</h1>
+  <p>Type how you feel and get travel ideas</p>
+
+  <textarea id="moodInput" rows="4" cols="50" placeholder="I'm feeling tired and need a break..."></textarea><br><br>
+  <button onclick="getSuggestions()">Get Suggestions</button>
+
+  <h3 id="result"></h3>
+
+  <script>
+    async function getSuggestions() {
+      const text = document.getElementById('moodInput').value;
+      if (!text.trim()) {
+        alert("Please type something!");
+        return;
+      }
+
+      document.getElementById('result').innerText = "Thinking...";
+
+      const response = await fetch("http://127.0.0.1:5000/detect_mood", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text })
+      });
+
+      const data = await response.json();
+      if (data.error) {
+        document.getElementById('result').innerText = "Error: " + data.error;
+        return;
+      }
+
+      let suggestions = data.suggestions
+  .map(s => `
+    <li>
+      <strong>${s.title}</strong> <em>(${s.type})</em><br>
+      ${s.details}
+    </li>
+  `)
+  .join("");
+
+      document.getElementById('result').innerHTML = `
+        <strong>Mood detected:</strong> ${data.mood}<br><br>
+        <strong>Suggested destinations:</strong><ul>${suggestions}</ul>
+      `;
+    }
+  </script>
+</body>
+</html>
